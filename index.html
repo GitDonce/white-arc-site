@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WhiteArc: Macro Meal Planner</title>
-<meta name="description" content="Plan meals, hit kcal and protein. Free, offline, no account, no ads.">
+<title>WhiteArc: Meal Prep and Gym Tracker</title>
+<meta name="description" content="Meal prep and gym tracker for lifters. Plan meals, hit kcal and macros, track working weights. No ads, no account, 100% private.">
 <link rel="icon" href="icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 <nav>
   <a class="brand" href="./"><img src="icon.png" alt="">WhiteArc</a>
   <a href="support.html">Support</a>
@@ -16,22 +16,33 @@
 </nav>
 <main>
 <section class="hero">
-  <img src="icon.png" alt="WhiteArc icon">
-  <h1>Plan meals. Hit protein.</h1>
-  <p>A meal planner for lifters. Free, offline, no account, no ads.</p>
-  <a class="cta" href="https://play.google.com/store/apps/details?id=com.whitearc.app">Get it on Google Play</a>
+  <img class="mark" src="icon.png" alt="WhiteArc icon">
+  <div>
+    <h1>White<span class="arc">Arc</span><span class="dot">.</span></h1>
+    <p class="tagline">Meal prep + gym tracker</p>
+    <div class="stamps"><span class="stamp">NO ADS</span><span class="stamp">NO ACCOUNT</span><span class="stamp">100% PRIVATE</span></div>
+    <a class="cta" href="https://play.google.com/store/apps/details?id=com.whitearc.app">Get it on Google Play</a>
+  </div>
 </section>
+
+<div class="shots">
+  <img src="shots/1.jpg" alt="Prep your meals: week plan with daily kcal and macros" loading="lazy">
+  <img src="shots/2.jpg" alt="Follow your working weights" loading="lazy">
+  <img src="shots/3.jpg" alt="Plan your workouts: leg day with sets" loading="lazy">
+  <img src="shots/4.jpg" alt="Track your weight: trend chart" loading="lazy">
+  <img src="shots/5.jpg" alt="Set your goals: kcal and macro targets" loading="lazy">
+</div>
 
 <div class="cards">
   <div class="card"><h3>Plan the week</h3><p>Build a meal once, drop it on any day, repeat it across the week.</p></div>
-  <div class="card"><h3>kcal and protein first</h3><p>Daily totals and weekly averages against your goals, at a glance.</p></div>
+  <div class="card"><h3>kcal and macros first</h3><p>Daily totals and weekly averages against your goals, at a glance.</p></div>
   <div class="card"><h3>Scan barcodes</h3><p>Point the camera at a label and the food fills itself in.</p></div>
-  <div class="card"><h3>Shopping list</h3><p>Everything you planned, summed into one list.</p></div>
-  <div class="card"><h3>Weight and lifts</h3><p>Body weight, working weights and your training week, if you want them.</p></div>
+  <div class="card"><h3>Working weights</h3><p>Your working weight and max for every exercise, ready for next session.</p></div>
+  <div class="card"><h3>Your training week</h3><p>Write your own workouts day by day, with warm-up and failure sets.</p></div>
   <div class="card"><h3>Your phone only</h3><p>Everything is stored on your phone. No sign-up, nothing to sync, nothing sold.</p></div>
 </div>
 
-<p class="muted">Everything works without paying. If you want to support development, there are optional one-time tips in Settings. They only add a small supporter badge.</p>
+<p class="muted">Every feature is free. If you want to support development, there are optional one-time tips in Settings. They only add a small supporter badge.</p>
 </main>
 <footer>
   <p>Barcode data from <a href="https://world.openfoodfacts.org">Open Food Facts</a>, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>, and from <a href="https://fdc.nal.usda.gov">USDA FoodData Central</a>.</p>
