@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>WhiteArc challenge</title>
+<meta name="description" content="A WhiteArc challenge someone shared with you.">
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+.share { max-width: 520px; }
+.share h1 { font-size: 2.3rem; margin-bottom: 0.25rem; }
+.share .kicker { font-family: var(--mono); letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); font-size: 0.8rem; margin: 2rem 0 0; }
+.goals { list-style: none; padding: 0; margin: 1.25rem 0 1.75rem; }
+.goals li { display: flex; justify-content: space-between; gap: 1rem; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 0.7rem 1rem; margin-bottom: 0.5rem; }
+.goals .when { color: var(--muted); white-space: nowrap; }
+.share .cta { display: block; text-align: center; margin-bottom: 0.75rem; }
+.ghost { display: block; text-align: center; padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: 12px; text-decoration: none; color: var(--fg); margin-bottom: 0.75rem; }
+.small { font-size: 0.85rem; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<nav>
+  <a class="brand" href="../"><img src="../icon.png" alt="">WhiteArc</a>
+</nav>
+<main class="share">
+  <p class="kicker">Shared challenge</p>
+  <h1 id="name">Open in WhiteArc</h1>
+  <p class="muted" id="length">Someone shared a challenge with you.</p>
+  <ul class="goals" id="goals" hidden></ul>
+  <p class="muted" id="note" hidden></p>
+  <div id="actions">
+    <a class="cta" id="open" href="#">Open in WhiteArc</a>
+    <a class="ghost" id="play" href="https://play.google.com/store/apps/details?id=com.whitearc.app">Get WhiteArc on Google Play</a>
+    <p class="muted small">Button does nothing? <a id="scheme" href="#">Try this link</a>, or open this page in Chrome.</p>
+  </div>
+  <p class="muted small">Nothing personal is in this link: only the challenge name, length and goals. Opening it saves nothing until you tap Save or Start in the app.</p>
+</main>
+<script>
+(function () {
+  var PLAY = 'https://play.google.com/store/apps/details?id=com.whitearc.app';
+  var MAX_BYTES = 8192;
+  var $ = function (id) { return document.getElementById(id); };
+  var fromQuery = new URLSearchParams(location.search).get('p');
+  var payload = (location.hash.slice(1) || fromQuery || '').trim();
+
+  function broken(text) {
+    $('name').textContent = 'This link is broken';
+    $('length').textContent = text;
+    $('actions').hidden = true;
+  }
+
+  if (!/^[A-Za-z0-9_-]{1,4096}$/.test(payload)) {
+    broken('Ask for a fresh link from whoever shared it.');
+    return;
+  }
+
+  $('open').href = 'intent://whitearc.app/s?p=' + payload +
+    '#Intent;scheme=https;package=com.whitearc.app;S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
+  $('scheme').href = 'whitearc://s?p=' + payload;
+
+  function bytesOf(b64url) {
+    var b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  async function inflate(bytes) {
+    var reader = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    var chunks = [], total = 0;
+    for (;;) {
+      var r = await reader.read();
+      if (r.done) break;
+      total += r.value.length;
+      if (total > MAX_BYTES) { reader.cancel(); throw new Error('too big'); }
+      chunks.push(r.value);
+    }
+    var all = new Uint8Array(total), at = 0;
+    chunks.forEach(function (c) { all.set(c, at); at += c.length; });
+    return new TextDecoder().decode(all);
+  }
+
+  var PER = { week: 'a week', month: 'a month', whole: 'total' };
+  var AVG = { day: 'daily', week: 'weekly avg', month: 'monthly avg', whole: 'avg' };
+  var MACRO = { protein: 'Protein', kcal: 'Calories' };
+  var TITLE = { goals: 'Hit goals', supps: 'Supps' };
+  var str = function (s) { return typeof s === 'string' ? s.slice(0, 60) : ''; };
+  var num = function (n) { return typeof n === 'number' && isFinite(n) ? n : 0; };
+
+  function row(g) {
+    if (g.kind === 'macro') return [MACRO[g.macro] || 'Macro', AVG[g.cadence] || ''];
+    if (g.kind === 'gain') return [str(g.exercise), '+' + num(g.gainKg) + ' kg'];
+    if (g.kind === 'bodyweight') { var d = num(g.deltaKg); return ['Weight', (d > 0 ? '+' : '') + d + ' kg']; }
+    var title = g.kind === 'check' ? str(g.label) : TITLE[g.kind];
+    if (!title) return null;
+    if (g.cadence === 'day') return [title, 'daily'];
+    if (g.times) return [title, num(g.times) + 'x ' + (PER[g.cadence] || '')];
+    return [title, g.kind === 'check' ? '1x ' + (PER[g.cadence] || '') : 'every day'];
+  }
+
+  function lengthText(days) {
+    if (days % 7 === 0) return days / 7 === 1 ? '1 week' : days / 7 + ' weeks';
+    return days === 1 ? '1 day' : days + ' days';
+  }
+
+  if (typeof DecompressionStream === 'undefined') return;
+  inflate(bytesOf(payload)).then(function (text) {
+    var data = JSON.parse(text);
+    if (!data || data.k !== 'challenge' || !data.d) throw new Error('shape');
+    if (data.v > 1) {
+      $('note').textContent = 'This challenge needs a newer WhiteArc. Update the app, then open the link again.';
+      $('note').hidden = false;
+    }
+    var name = str(data.d.name);
+    var days = num(data.d.days);
+    if (name) { $('name').textContent = name; document.title = name + ' · WhiteArc'; }
+    if (days > 0) $('length').textContent = lengthText(days) + ' challenge, shared from WhiteArc';
+    var list = $('goals');
+    (Array.isArray(data.d.goals) ? data.d.goals.slice(0, 12) : []).forEach(function (g) {
+      var r = g && row(g);
+      if (!r) return;
+      var li = document.createElement('li');
+      var a = document.createElement('span'); a.textContent = r[0];
+      var b = document.createElement('span'); b.className = 'when'; b.textContent = r[1];
+      li.append(a, b);
+      list.append(li);
+    });
+    list.hidden = !list.children.length;
+  }).catch(function () {
+    broken('Ask for a fresh link from whoever shared it.');
+  });
+})();
+</script>
+</body>
+</html>
