@@ -1,0 +1,11 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.whitearc.app",
+      "sha256_cert_fingerprints":
+        ["53:D4:6D:F2:9D:B9:E5:E7:64:F5:92:42:F6:4B:19:0E:65:20:0A:C1:F8:BB:9B:C5:A4:10:C9:51:E0:0B:A7:26"]
+    }
+  }
+]
