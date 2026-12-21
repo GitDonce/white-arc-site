@@ -1,6 +1,7 @@
 (function () {
   var PLAY = 'https://play.google.com/store/apps/details?id=com.whitearc.app';
   var MAX_BYTES = 8192;
+  var ANDROID = /Android/i.test(navigator.userAgent);
   var WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   var MON_FIRST = [1, 2, 3, 4, 5, 6, 0];
   var PER = { week: 'a week', month: 'a month', whole: 'total' };
@@ -8,9 +9,9 @@
   var MACRO = { protein: 'Protein', kcal: 'Calories' };
   var TITLE = { goals: 'Hit goals', supps: 'Supps' };
   var KIND = {
-    challenge: { word: 'challenge', last: 'Start it', render: challenge },
-    program: { word: 'program', last: 'Use it', render: program },
-    mealplan: { word: 'meal plan', last: 'Use it', render: mealPlan }
+    challenge: { word: 'challenge', start: 'Start the challenge', render: challenge },
+    program: { word: 'program', start: 'Use the program', render: program },
+    mealplan: { word: 'meal plan', start: 'Use the meal plan', render: mealPlan }
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -56,15 +57,16 @@
 
   function broken() {
     plain('This link is broken', 'Ask for a fresh one from whoever shared it.');
-    $('actions').hidden = true;
     $('get').hidden = true;
+    $('help').hidden = true;
   }
 
   function tooNew() {
     plain('This link needs a newer WhiteArc', 'Update the app, then tap the link again.');
+    $('get').href = PLAY;
     $('get-label').textContent = 'Update WhiteArc';
     $('get-sub').textContent = 'On Google Play';
-    $('actions').hidden = true;
+    $('help').hidden = true;
   }
 
   function lengthText(days) {
@@ -208,9 +210,15 @@
   var payload = (location.hash.slice(1) || fromQuery || '').trim();
   if (!/^[A-Za-z0-9_-]{1,4096}$/.test(payload)) return broken();
 
-  $('open').href = 'intent://whitearc.app/s?p=' + payload +
-    '#Intent;scheme=https;package=com.whitearc.app;S.browser_fallback_url=' + encodeURIComponent(PLAY) + ';end';
-  $('scheme').href = 'whitearc://s?p=' + payload;
+  if (ANDROID) {
+    var install = PLAY + '&referrer=' + encodeURIComponent('p=' + payload);
+    $('get').href = 'intent://whitearc.app/s?p=' + payload +
+      '#Intent;scheme=https;package=com.whitearc.app;S.browser_fallback_url=' + encodeURIComponent(install) + ';end';
+    $('get-label').textContent = 'Open in WhiteArc';
+    $('get-sub').textContent = 'Or get it free on Google Play';
+    $('scheme').href = 'whitearc://s?p=' + payload;
+    $('help').hidden = false;
+  }
 
   if (typeof DecompressionStream === 'undefined') return;
   inflate(bytesOf(payload)).then(function (text) {
@@ -223,7 +231,7 @@
     var by = str(data.by, 30);
     hero(by ? by + ' invited you' : 'You are invited', '', '');
     ask(name, kind.word);
-    $('step-last').textContent = kind.last;
+    if (ANDROID) $('get-label').textContent = kind.start;
     kind.render(data.d, $('body'));
   }).catch(broken);
 })();
