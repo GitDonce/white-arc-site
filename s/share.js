@@ -206,13 +206,19 @@
     return new TextDecoder().decode(all);
   }
 
-  var fromQuery = new URLSearchParams(location.search).get('p');
-  var payload = (location.hash.slice(1) || fromQuery || '').trim();
+  var query = new URLSearchParams(location.search);
+  var slug = document.body.dataset.slug;
+  var hashBy = slug ? str(new URLSearchParams(location.hash.slice(1)).get('by'), 30) : '';
+  var payload = (slug ? document.body.dataset.payload : location.hash.slice(1) || query.get('p') || '').trim();
   if (!/^[A-Za-z0-9_-]{1,4096}$/.test(payload)) return broken();
+  if (query.has('card')) document.body.classList.add('is-card');
 
   if (ANDROID) {
-    var install = PLAY + '&referrer=' + encodeURIComponent('p=' + payload);
-    $('get').href = 'intent://whitearc.app/s?p=' + payload +
+    var byPart = hashBy ? 'by=' + encodeURIComponent(hashBy) : '';
+    var target = slug ? 'whitearc.app/s/' + slug + '/' + (byPart && '?' + byPart) : 'whitearc.app/s?p=' + payload;
+    var referrer = slug ? 's=' + slug + (byPart && '&' + byPart) : 'p=' + payload;
+    var install = PLAY + '&referrer=' + encodeURIComponent(referrer);
+    $('get').href = 'intent://' + target +
       '#Intent;scheme=https;package=com.whitearc.app;S.browser_fallback_url=' + encodeURIComponent(install) + ';end';
     $('get-label').textContent = 'Open in WhiteArc';
     $('get-sub').textContent = 'Or get it free on Google Play';
@@ -228,7 +234,7 @@
     if (data.v > 1 || !kind) return tooNew();
     var name = str(data.d && data.d.name);
     if (data.v !== 1 || !name) throw new Error('shape');
-    var by = str(data.by, 30);
+    var by = str(data.by, 30) || hashBy;
     hero(by ? by + ' invited you' : 'You are invited', '', '');
     ask(name, kind.word);
     if (ANDROID) $('get-label').textContent = kind.start;

@@ -113,3 +113,13 @@
 .help { text-align: center; margin: 0.6rem 0 0; }
 .fine { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .is-plain .invite h1 { font-size: 2rem; }
+
+.is-card { width: 1200px; height: 630px; overflow: hidden; }
+.is-card nav, .is-card #get, .is-card #help, .is-card #fine, .is-card .block-title { display: none !important; }
+.is-card .share { box-sizing: border-box; display: grid; grid-template-columns: 560px 1fr; gap: 44px; align-items: center; width: 1200px; max-width: none; height: 630px; margin: 0; padding: 44px 52px; }
+.is-card .invite { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; height: 542px; margin: 0; padding: 44px 40px; }
+.is-card .invite .flake { width: 300px; height: 300px; top: -70px; right: -80px; }
+.is-card .invite h1 { font-size: 60px; overflow-wrap: normal; }
+.is-card .invite h1.is-long { font-size: 46px; }
+.is-card .invite .stamp { font-size: 1.25rem; }
+.is-card #body { max-height: 542px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 470px, transparent 542px); mask-image: linear-gradient(#000 470px, transparent 542px); font-size: 1.15rem; }
