@@ -6,10 +6,16 @@
   var MON_FIRST = [1, 2, 3, 4, 5, 6, 0];
   var PER = { week: 'a week', month: 'a month', whole: 'total' };
   var AVG = { day: 'daily', week: 'weekly avg', month: 'monthly avg', whole: 'avg' };
-  var MACRO = { protein: 'Protein', kcal: 'Calories' };
-  var TITLE = { goals: 'Hit goals', supps: 'Supps' };
+  var MACRO = { protein: 'Eat enough protein', kcal: 'Calories' };
+  var TITLE = { goals: 'Hit food goals', supps: 'Take supplements' };
+  var HINT = {
+    'Work out': 'Any workout counts',
+    'Eat enough protein': 'The app adds it up from your meals',
+    'Hit food goals': 'The app adds up calories and protein',
+    'Take supplements': 'Creatine, vitamins, whatever you take'
+  };
   var KIND = {
-    challenge: { word: 'challenge', start: 'Start the challenge', render: challenge },
+    challenge: { word: 'challenge', start: 'Start day 1', called: 'challenged you', cold: 'You got challenged', render: challenge },
     program: { word: 'program', start: 'Use the program', render: program },
     mealplan: { word: 'meal plan', start: 'Use the meal plan', render: mealPlan },
     meal: { word: 'meal', start: 'Get the meal', render: meal }
@@ -70,8 +76,52 @@
     $('help').hidden = true;
   }
 
-  function lengthText(days) {
-    return plural(days, 'day');
+  function lastDay(days) {
+    var d = new Date();
+    d.setDate(d.getDate() + days - 1);
+    return d.toLocaleDateString('en', { day: 'numeric', month: 'long' });
+  }
+
+  function dayGrid(days) {
+    var box = el('div', 'days');
+    var cells = el('div', 'cells');
+    cells.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < days; i++) cells.append(el('i'));
+    var ends = el('p', 'ends');
+    ends.append(el('b', '', 'Day 1 is today'), el('span', '', 'Done ' + lastDay(days)));
+    box.append(cells, ends);
+    $('stamps').after(box);
+    return box;
+  }
+
+  var ASK = 'Are you in? Tap each one';
+
+  function pledge(rows, grid) {
+    var head = el('h2', 'block-title', ASK);
+    var ul = el('ul', 'rows pledge');
+    var buttons = rows.map(function (r) {
+      var li = el('li');
+      var b = el('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      var says = el('span', 'says');
+      says.append(el('span', 'what', r[0]));
+      if (HINT[r[0]]) says.append(el('small', '', HINT[r[0]]));
+      b.append(el('span', 'disc'), says, el('span', 'when', r[1]));
+      b.addEventListener('click', function () {
+        b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+        var yes = buttons.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; }).length;
+        var all = yes === buttons.length;
+        head.textContent = all ? 'You are in. Start today.' : yes ? yes + ' of ' + buttons.length : ASK;
+        head.classList.toggle('is-in', all);
+        $('get').classList.toggle('is-in', all);
+        if (grid) grid.classList.toggle('is-in', all);
+      });
+      li.append(b);
+      ul.append(li);
+      return b;
+    });
+    return [head, ul];
   }
 
   function goalRow(g) {
@@ -91,15 +141,10 @@
     var rows = list(d.goals, 12).map(goalRow).filter(Boolean);
     var brought = week(d.p);
     var programName = brought.groups.length ? str(d.p.name) : '';
-    stamps([days > 0 && lengthText(days), rows.length && plural(rows.length, 'goal'), programName && programName + ' program']);
+    stamps([days > 0 && plural(days, 'day'), programName && programName + ' program']);
+    var grid = days > 0 && days <= 100 ? dayGrid(days) : null;
     if (rows.length) {
-      var ul = el('ul', 'rows numbered');
-      rows.forEach(function (r) {
-        var li = el('li');
-        li.append(el('span', 'what', r[0]), el('span', 'when', r[1]));
-        ul.append(li);
-      });
-      body.append(el('h2', 'block-title', 'The goals'), ul);
+      pledge(rows, grid).forEach(function (node) { body.append(node); });
     }
     if (programName) {
       body.append(el('h2', 'block-title', 'The program: ' + programName));
@@ -260,7 +305,7 @@
     $('get').href = 'intent://' + target +
       '#Intent;scheme=https;package=com.whitearc.app;S.browser_fallback_url=' + encodeURIComponent(install) + ';end';
     $('get-label').textContent = 'Open in WhiteArc';
-    $('get-sub').textContent = 'Or get it free on Google Play';
+    $('get-sub').textContent = 'Fully free · no ads · no account';
     $('scheme').href = 'whitearc://s?p=' + payload;
     $('help').hidden = false;
   }
@@ -274,7 +319,7 @@
     var name = str(data.d && data.d.name);
     if (data.v !== 1 || !name) throw new Error('shape');
     var by = str(data.by, 30) || hashBy;
-    hero(by ? by + ' invited you' : 'You are invited', '', '');
+    hero(by ? by + ' ' + (kind.called || 'invited you') : kind.cold || 'You are invited', '', '');
     ask(name, kind.word);
     if (ANDROID) $('get-label').textContent = kind.start;
     kind.render(data.d, $('body'));

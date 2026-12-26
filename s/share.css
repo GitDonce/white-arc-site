@@ -5,8 +5,8 @@
 .invite {
   position: relative;
   overflow: hidden;
-  margin: 0.5rem 0 1.25rem;
-  padding: 1.6rem 1.25rem 1.4rem;
+  margin: 0 0 1.1rem;
+  padding: 1.3rem 1.25rem 1.1rem;
   border: 1px solid #3d3160;
   border-radius: 20px;
   background:
@@ -64,7 +64,7 @@
   letter-spacing: 0.25em;
   color: var(--muted);
 }
-.rows { list-style: none; margin: 0; padding: 0; counter-reset: row; }
+.rows { list-style: none; margin: 0; padding: 0; }
 .rows li {
   display: flex;
   align-items: baseline;
@@ -75,13 +75,40 @@
   border: 1px solid var(--border);
   border-radius: 12px;
 }
-.rows.numbered li::before {
-  counter-increment: row;
-  content: counter(row, decimal-leading-zero);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  color: var(--accent);
+.rows.pledge li { display: block; padding: 0; background: none; border: 0; }
+.pledge button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 52px;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #3d3160;
+  border-radius: 12px;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+.pledge .says { flex: 1; min-width: 0; }
+.pledge .what { display: block; }
+.pledge small { display: block; color: var(--muted); font-size: 0.82rem; line-height: 1.3; }
+.pledge .disc { flex: none; box-sizing: border-box; display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--accent); border-radius: 50%; }
+.pledge [aria-pressed="true"] { border-color: #4fc38a; background: #14261f; }
+.pledge [aria-pressed="true"] .disc { border-color: #4fc38a; background: #4fc38a; }
+.pledge [aria-pressed="true"] .disc::after { content: ""; width: 6px; height: 11px; margin-top: -3px; border: solid #0c1712; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+
+.days { position: relative; margin-top: 0.9rem; }
+.cells { display: grid; grid-template-columns: repeat(30, 1fr); gap: 3px; }
+.cells i { aspect-ratio: 1; border-radius: 2px; background: rgba(171, 125, 255, 0.2); }
+.cells i:first-child { background: var(--accent); box-shadow: 0 0 12px rgba(171, 125, 255, 0.9); animation: day-one 1.8s ease-in-out infinite; }
+.days.is-in .cells i:first-child { background: #4fc38a; box-shadow: 0 0 14px rgba(79, 195, 138, 0.9); animation: none; }
+.ends { display: flex; justify-content: space-between; gap: 0.75rem; margin: 0.6rem 0 0; font-size: 0.92rem; color: var(--accent-soft); }
+.ends b { color: #fff; }
+@keyframes day-one { 50% { box-shadow: 0 0 3px rgba(171, 125, 255, 0.4); } }
+@media (prefers-reduced-motion: reduce) { .cells i:first-child { animation: none; } }
 .rows .what { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 .rows .when { color: var(--accent-soft); white-space: nowrap; font-size: 0.9rem; }
 
@@ -106,6 +133,8 @@
   padding: 0.8rem 1.2rem 0.7rem;
   box-shadow: 0 0 34px rgba(171, 125, 255, 0.45), 0 10px 30px rgba(0, 0, 0, 0.6);
 }
+.block-title.is-in { color: #4fc38a; }
+.cta.get.is-in { box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.85), 0 0 50px rgba(171, 125, 255, 0.8); }
 .cta.get span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
 .cta.get b { font-size: 1.45rem; }
 .cta.get small { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em; font-weight: 400; margin-top: 0.15rem; }
@@ -123,4 +152,12 @@
 .is-card .invite h1 { font-size: 60px; overflow-wrap: normal; }
 .is-card .invite h1.is-long { font-size: 46px; }
 .is-card .invite .stamp { font-size: 1.25rem; }
+.is-card .cells { gap: 5px; }
+.is-card .ends { display: none; }
+.is-card .cells i:first-child { animation: none; }
+.is-card .pledge button { min-height: 74px; padding: 0 1.3rem; }
+.is-card .pledge .disc { width: 34px; height: 34px; }
+.is-card .pledge .what { font-size: 1.5rem; }
+.is-card .pledge .when { font-size: 1.15rem; }
+.is-card .pledge small { font-size: 1rem; }
 .is-card #body { max-height: 542px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 470px, transparent 542px); mask-image: linear-gradient(#000 470px, transparent 542px); font-size: 1.15rem; }
