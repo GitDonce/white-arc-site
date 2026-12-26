@@ -11,7 +11,8 @@
   var KIND = {
     challenge: { word: 'challenge', start: 'Start the challenge', render: challenge },
     program: { word: 'program', start: 'Use the program', render: program },
-    mealplan: { word: 'meal plan', start: 'Use the meal plan', render: mealPlan }
+    mealplan: { word: 'meal plan', start: 'Use the meal plan', render: mealPlan },
+    meal: { word: 'meal', start: 'Get the meal', render: meal }
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -70,7 +71,7 @@
   }
 
   function lengthText(days) {
-    return days % 7 === 0 ? plural(days / 7, 'week') : plural(days, 'day');
+    return plural(days, 'day');
   }
 
   function goalRow(g) {
@@ -149,25 +150,51 @@
     groups.forEach(function (g) { body.append(g); });
   }
 
+  function eaten(ings, foods) {
+    var sum = { kcal: 0, protein: 0, exact: true, lines: [] };
+    list(ings, 30).forEach(function (ing) {
+      var food = foods[num(ing && ing[0])];
+      if (!food || !Array.isArray(food.b) || !Array.isArray(food.m)) { sum.exact = false; return; }
+      var amount = num(ing[1]);
+      var unit = str(ing[2], 12);
+      if (unit && unit !== food.b[1]) sum.exact = false;
+      else if (num(food.b[0]) > 0) {
+        sum.kcal += (amount / num(food.b[0])) * num(food.m[0]);
+        sum.protein += (amount / num(food.b[0])) * num(food.m[1]);
+      }
+      sum.lines.push([str(food.n), round(amount) + ' ' + (unit || str(food.b[1], 12))]);
+    });
+    return sum;
+  }
+
+  function meal(d, body) {
+    var sum = eaten(d.i, list(d.foods, 30));
+    stamps([
+      sum.lines.length && plural(sum.lines.length, 'food'),
+      sum.exact && Math.round(sum.kcal) + ' kcal',
+      sum.exact && Math.round(sum.protein) + ' g protein'
+    ]);
+    if (!sum.lines.length) return;
+    var ul = el('ul', 'rows');
+    sum.lines.forEach(function (line) {
+      var li = el('li');
+      li.append(el('span', 'what', line[0]), el('span', 'when', line[1]));
+      ul.append(li);
+    });
+    body.append(el('h2', 'block-title', 'The foods'), ul);
+  }
+
   function mealPlan(d, body) {
     var foods = list(d.foods, 80);
     var totals = [];
     var groups = list(d.days, 7).map(function (day, n) {
       var kcal = 0, protein = 0, exact = true;
-      var lines = list(day, 8).filter(Boolean).map(function (meal) {
-        var parts = list(meal.i, 15).map(function (ing) {
-          var food = foods[num(ing && ing[0])];
-          if (!food || !Array.isArray(food.b) || !Array.isArray(food.m)) { exact = false; return ''; }
-          var amount = num(ing[1]);
-          var unit = str(ing[2], 12);
-          if (unit && unit !== food.b[1]) exact = false;
-          else if (num(food.b[0]) > 0) {
-            kcal += (amount / num(food.b[0])) * num(food.m[0]);
-            protein += (amount / num(food.b[0])) * num(food.m[1]);
-          }
-          return round(amount) + ' ' + (unit || str(food.b[1], 12)) + ' ' + str(food.n);
-        });
-        return [str(meal.n), parts.filter(Boolean).join(', ')];
+      var lines = list(day, 8).filter(Boolean).map(function (m) {
+        var sum = eaten(m.i, foods);
+        kcal += sum.kcal;
+        protein += sum.protein;
+        exact = exact && sum.exact;
+        return [str(m.n), sum.lines.map(function (line) { return line[1] + ' ' + line[0]; }).join(', ')];
       });
       if (exact) totals.push([kcal, protein]);
       var side = exact ? Math.round(kcal) + ' kcal · ' + Math.round(protein) + ' g protein' : '';
