@@ -89,15 +89,22 @@
   function challenge(d, body) {
     var days = num(d.days);
     var rows = list(d.goals, 12).map(goalRow).filter(Boolean);
-    stamps([days > 0 && lengthText(days), rows.length && plural(rows.length, 'goal')]);
-    if (!rows.length) return;
-    var ul = el('ul', 'rows numbered');
-    rows.forEach(function (r) {
-      var li = el('li');
-      li.append(el('span', 'what', r[0]), el('span', 'when', r[1]));
-      ul.append(li);
-    });
-    body.append(el('h2', 'block-title', 'The goals'), ul);
+    var brought = week(d.p);
+    var programName = brought.groups.length ? str(d.p.name) : '';
+    stamps([days > 0 && lengthText(days), rows.length && plural(rows.length, 'goal'), programName && programName + ' program']);
+    if (rows.length) {
+      var ul = el('ul', 'rows numbered');
+      rows.forEach(function (r) {
+        var li = el('li');
+        li.append(el('span', 'what', r[0]), el('span', 'when', r[1]));
+        ul.append(li);
+      });
+      body.append(el('h2', 'block-title', 'The goals'), ul);
+    }
+    if (programName) {
+      body.append(el('h2', 'block-title', 'The program: ' + programName));
+      brought.groups.forEach(function (g) { body.append(g); });
+    }
   }
 
   function setsText(sets) {
@@ -131,8 +138,8 @@
     return box;
   }
 
-  function program(d, body) {
-    var workouts = list(d.workouts, 21).filter(Boolean).sort(function (a, b) {
+  function week(d) {
+    var workouts = list(d && d.workouts, 21).filter(Boolean).sort(function (a, b) {
       return MON_FIRST.indexOf(num(a.d)) - MON_FIRST.indexOf(num(b.d));
     });
     var exercises = 0;
@@ -144,10 +151,15 @@
       });
       return group(str(w.n), WEEKDAYS[num(w.d)] || '', lines);
     });
-    stamps([workouts.length && plural(workouts.length, 'workout') + ' a week', exercises && plural(exercises, 'exercise')]);
-    if (!groups.length) return;
+    return { groups: groups, exercises: exercises };
+  }
+
+  function program(d, body) {
+    var own = week(d);
+    stamps([own.groups.length && plural(own.groups.length, 'workout') + ' a week', own.exercises && plural(own.exercises, 'exercise')]);
+    if (!own.groups.length) return;
     body.append(el('h2', 'block-title', 'The week'));
-    groups.forEach(function (g) { body.append(g); });
+    own.groups.forEach(function (g) { body.append(g); });
   }
 
   function eaten(ings, foods) {
