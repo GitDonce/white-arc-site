@@ -118,6 +118,7 @@
 .is-card nav, .is-card #get, .is-card #help, .is-card #fine, .is-card .block-title { display: none !important; }
 .is-card .share { box-sizing: border-box; display: grid; grid-template-columns: 560px 1fr; gap: 44px; align-items: center; width: 1200px; max-width: none; height: 630px; margin: 0; padding: 44px 52px; }
 .is-card .invite { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; height: 542px; margin: 0; padding: 44px 40px; }
+.is-card .invite .kicker { align-self: flex-start; }
 .is-card .invite .flake { width: 300px; height: 300px; top: -70px; right: -80px; }
 .is-card .invite h1 { font-size: 60px; overflow-wrap: normal; }
 .is-card .invite h1.is-long { font-size: 46px; }
