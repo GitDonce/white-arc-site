@@ -91,37 +91,19 @@
     ends.append(el('b', '', 'Day 1 is today'), el('span', '', 'Done ' + lastDay(days)));
     box.append(cells, ends);
     $('stamps').after(box);
-    return box;
   }
 
-  var ASK = 'Are you in? Tap each one';
-
-  function pledge(rows, grid) {
-    var head = el('h2', 'block-title', ASK);
-    var ul = el('ul', 'rows pledge');
-    var buttons = rows.map(function (r) {
+  function goalList(rows) {
+    var ul = el('ul', 'rows goals');
+    rows.forEach(function (r) {
       var li = el('li');
-      var b = el('button');
-      b.type = 'button';
-      b.setAttribute('aria-pressed', 'false');
-      var says = el('span', 'says');
+      var says = el('div', 'says');
       says.append(el('span', 'what', r[0]));
       if (HINT[r[0]]) says.append(el('small', '', HINT[r[0]]));
-      b.append(el('span', 'disc'), says, el('span', 'when', r[1]));
-      b.addEventListener('click', function () {
-        b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
-        var yes = buttons.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; }).length;
-        var all = yes === buttons.length;
-        head.textContent = all ? 'You are in. Start today.' : yes ? yes + ' of ' + buttons.length : ASK;
-        head.classList.toggle('is-in', all);
-        $('get').classList.toggle('is-in', all);
-        if (grid) grid.classList.toggle('is-in', all);
-      });
-      li.append(b);
+      li.append(says, el('span', 'when', r[1]));
       ul.append(li);
-      return b;
     });
-    return [head, ul];
+    return ul;
   }
 
   function goalRow(g) {
@@ -142,9 +124,9 @@
     var brought = week(d.p);
     var programName = brought.groups.length ? str(d.p.name) : '';
     stamps([days > 0 && plural(days, 'day'), programName && programName + ' program']);
-    var grid = days > 0 && days <= 100 ? dayGrid(days) : null;
+    if (days > 0 && days <= 100) dayGrid(days);
     if (rows.length) {
-      pledge(rows, grid).forEach(function (node) { body.append(node); });
+      body.append(el('h2', 'block-title', 'What you do'), goalList(rows));
     }
     if (programName) {
       body.append(el('h2', 'block-title', 'The program: ' + programName));
